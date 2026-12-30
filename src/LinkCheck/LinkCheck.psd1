@@ -8,6 +8,7 @@
     Description       = 'Finds the links in a folder of Markdown documents.'
     PowerShellVersion = '7.2'
     FunctionsToExport = @(
+        'Find-LcBrokenLink'
         'Get-LcLink'
     )
     CmdletsToExport   = @()

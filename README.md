@@ -4,12 +4,12 @@ A small PowerShell 7 tool that finds broken links in a folder of Markdown
 documents. This repository is the practice project of a software factory: the
 factory builds the open items of the backlog one at a time.
 
-Today the tool lists the links. The first backlog item makes it find the
-links that go to a missing file.
+The tool lists the links, and finds the links that go to a missing file.
 
 ```powershell
 Import-Module ./src/LinkCheck/LinkCheck.psd1
 Get-LcLink -Path ./docs
+Find-LcBrokenLink -Path ./docs
 ```
 
 ## What is here
