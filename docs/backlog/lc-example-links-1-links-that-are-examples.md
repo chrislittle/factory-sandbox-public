@@ -33,5 +33,5 @@ is indented less than the text of that item.
   after it is read.
 - `- an item`, `wrapped text`, and then a code block indented by four spaces give
   no link from that block.
-- A code block that starts on the line `- > ````` ` gives no link.
+- A code block that starts in a quote on the line of a list item gives no link.
 - Each existing test gives the same result as today.
