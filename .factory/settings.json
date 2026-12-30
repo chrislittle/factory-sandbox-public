@@ -14,6 +14,7 @@
   "release": {
     "workflow": "release.yml"
   },
+  "gamingCheck": true,
   "factoryMergesByItself": false,
   "spendLimits": {
     "azureUsdPerMonth": 0,
@@ -42,6 +43,11 @@
       "kind": "layer2ScanRecord",
       "login": "chrislittle",
       "performedViaGitHubApp": null
+    },
+    {
+      "kind": "decider",
+      "login": "chrislittle-factory-decider[bot]",
+      "performedViaGitHubApp": "chrislittle-factory-decider"
     }
   ],
   "owners": [

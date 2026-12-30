@@ -427,7 +427,7 @@
       "paidBy": "The target's GitHub Actions minutes and the owner's Claude plan",
       "on": true,
       "proof": "to-prove",
-      "ownerAcceptsUnproven": false,
+      "ownerAcceptsUnproven": true,
       "scripts": {
         "start": ".factory/work-types/decider-workflow/start.ps1",
         "status": ".factory/work-types/decider-workflow/status.ps1",
