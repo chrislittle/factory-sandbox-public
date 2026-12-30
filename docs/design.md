@@ -24,7 +24,8 @@ the line.
    broken link: the document, the line, the target and the reason.
 
 `Find-LcBrokenLink` does step 3 for `file` links: the reason is
-`missing-file`. The check of `heading` links is not built yet (LC-HEADING-1).
+`missing-file`, or `outside-folder` for a target outside the folder. The
+check of `heading` links is not built yet (LC-HEADING-1).
 
 ## The rules
 
@@ -45,6 +46,9 @@ the line.
 
 - A target that starts with `/` starts at the folder that the person gave.
   Each other target starts at the folder of its document.
+- A target that starts with `\` or with a drive, for example `\\host\share\a.md`
+  or `C:/a.md`, is outside the folder. The tool does not ask the file system
+  about it, so it makes no network call. The reason is `outside-folder`.
 - The part after `#` is the heading. The part before it is the file.
 - A link inside a fenced code block or inline code is an example. The tool does not
   read it.

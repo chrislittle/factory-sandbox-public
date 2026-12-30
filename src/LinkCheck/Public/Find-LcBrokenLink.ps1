@@ -9,7 +9,9 @@ function Find-LcBrokenLink {
         and Reason (missing-file). The results keep the order of Get-LcLink.
         The part of a target after # is not part of the path. A target that
         starts with / starts at the folder of -Path; each other target starts
-        at the folder of its document. It does not check heading or web links.
+        at the folder of its document. A target that starts with \ or with a
+        drive (C:) gets the reason outside-folder, and the file system is not
+        asked about it. It does not check heading or web links.
         It writes no file and makes no network call.
     .EXAMPLE
         Find-LcBrokenLink -Path ./docs
@@ -32,7 +34,7 @@ function Find-LcBrokenLink {
         # target (\\host\share) then makes an SMB call, and C:/x.md or \x.md
         # is read from outside the folder. Such a target is never given to the
         # file system: on every system it gets the reason outside-folder.
-        if ($rest.StartsWith('\') -or $rest -match '^[A-Za-z]:' -or [System.IO.Path]::IsPathRooted($rest)) {
+        if ($rest.StartsWith('\') -or $rest -match '^[A-Za-z]:') {
             [pscustomobject]@{ File = $link.File; Line = $link.Line; Target = $link.Target; Reason = 'outside-folder' }
             continue
         }

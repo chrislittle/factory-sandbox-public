@@ -56,3 +56,20 @@ gives one object with `File`, `Line`, `Target` and `Reason`. The reason is
   links; folders not accepted; the target in the result without its `#` part.
 - `docs/design.md` and `README.md` now say that the tool finds links to
   missing files. The check of `heading` links stays with LC-HEADING-1.
+- Round 2, from the review of round 1: on Windows, a target such as
+  `\\host\share\a.md` made a network call, and `C:/x.md` or `\x.md` was read
+  from outside the folder, because `Path.Combine` keeps a rooted second path.
+  Now a target that starts with `\` or a drive, also after a leading `/`, gets
+  the reason `outside-folder`, and the file system is not asked. Seven new
+  tests: six targets, each with a mock that proves no `Test-Path` call on a
+  link, and `docs/b.md` still read from the folder of the document. 21 tests
+  in the file.
+- Mutations of round 2, each caught: no check for a leading `\` (3 tests
+  fail); no check for a drive (3 tests fail); no `continue` after the
+  `outside-folder` result (6 tests fail). A third check,
+  `[System.IO.Path]::IsPathRooted`, was removed: no test failed without it,
+  because the two other checks cover every rooted target after the `/` is
+  removed.
+- `docs/design.md` (How a target is read) now says which targets are outside
+  the folder. CI runs on Linux only, so the Windows network call itself is
+  not measured; the tests prove that the file system is not asked.
