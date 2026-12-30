@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 3,
+  "decision": "refuse",
+  "headCommit": "3f6c1a9e0b7d4c2a8e5f1b3d6a9c0e2f4b7d8a1c",
+  "pullRequest": 43,
+  "reasons": [
+    {
+      "check": "ciResult",
+      "outcome": "refused",
+      "text": "CI result: 1 of 2 runs on commit 3f6c1a9 did not pass."
+    },
+    {
+      "check": "ciResult",
+      "outcome": "refused",
+      "text": "CI result: the CI result job on the head commit does not need these jobs: lint. Add every other job of the workflow to the needs of the CI result job."
+    },
+    {
+      "check": "ciResult",
+      "outcome": "refused",
+      "text": "CI result: these places in files that the CI workflow calls on the head commit have continue-on-error: step 2 of .github/actions/test/action.yml. A test can fail there, and CI result still passes. Remove continue-on-error, or set it to false."
+    },
+    {
+      "check": "ciResult",
+      "outcome": "notKnown",
+      "text": "CI result: Not known. The guard cannot follow each file that the CI workflow calls on the head commit. The job lint of .github/workflows/ci.yml uses .github/actions/lint, and the repository does not have it: no such workflow file, or no action.yml in that folder. Add the file, or correct the path. See the section The files that the CI calls of the factory's docs/agent-guide.md."
+    },
+    {
+      "check": "review",
+      "outcome": "refused",
+      "text": "Review: the SHIP verdict is for commit 9a1e5c7, not for the head commit 3f6c1a9."
+    },
+    {
+      "check": "gaming",
+      "outcome": "refused",
+      "text": "Gaming answer: the review on commit 9a1e5c7 says that the fix games the checks."
+    },
+    {
+      "check": "securityPass",
+      "outcome": "notKnown",
+      "text": "Security pass: Not known. The guard could not read the changed files, or the list is empty."
+    },
+    {
+      "check": "layer2Scan",
+      "outcome": "notKnown",
+      "text": "Layer-2 scan: Not known. The guard could not read the changed files, or the list is empty."
+    },
+    {
+      "check": "mainMergedIn",
+      "outcome": "refused",
+      "text": "Main merged in: the branch does not contain commit c7d2e8f, the head commit of main."
+    },
+    {
+      "check": "testRecord",
+      "outcome": "notKnown",
+      "text": "Test record: Not known. The guard could not read the changed files, or the list is empty."
+    },
+    {
+      "check": "waitsForOwner",
+      "outcome": "refused",
+      "text": "The job waits for the owner."
+    },
+    {
+      "check": "mainGreen",
+      "outcome": "notKnown",
+      "text": "CI result on main: Not known. The guard could not read the CI result runs on main."
+    }
+  ]
+}

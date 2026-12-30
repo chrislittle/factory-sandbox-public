@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 10,
+  "risk": {
+    "securityPassPaths": [
+      ".github/**",
+      ".factory/**"
+    ],
+    "layer2ScanPaths": []
+  },
+  "paidTests": [],
+  "ciRunners": [
+    "ubuntu-latest"
+  ],
+  "release": {
+    "workflow": "release.yml"
+  },
+  "gamingCheck": true,
+  "factoryMergesByItself": false,
+  "spendLimits": {
+    "azureUsdPerMonth": 0,
+    "claudeApiUsdPerMonth": 0,
+    "paidReviewsPerMonth": 0,
+    "routineRunsPerHour": 0,
+    "paidTestUsdPerMonth": 0
+  },
+  "trustedSources": [
+    {
+      "kind": "coordinator",
+      "login": "github-actions[bot]",
+      "performedViaGitHubApp": "github-actions"
+    },
+    {
+      "kind": "reviewer",
+      "login": "chrislittle",
+      "performedViaGitHubApp": "claude"
+    },
+    {
+      "kind": "securityReviewer",
+      "login": "chrislittle",
+      "performedViaGitHubApp": "claude"
+    },
+    {
+      "kind": "layer2ScanRecord",
+      "login": "chrislittle",
+      "performedViaGitHubApp": null
+    },
+    {
+      "kind": "decider",
+      "login": "chrislittle-factory-decider[bot]",
+      "performedViaGitHubApp": "chrislittle-factory-decider"
+    }
+  ],
+  "owners": [
+    "chrislittle"
+  ],
+  "controlIssue": 9,
+  "versionInWork": null
+}
