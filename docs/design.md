@@ -67,8 +67,10 @@ Step 3 is not built yet. The backlog holds it.
 - Link text with more than one pair of brackets inside each other.
 - A link that is written over two lines.
 - HTML links, such as `<a href="guide.md">`.
+- A link after a code block in a list item, when that block has no closing
+  fence (LC-EXAMPLE-LINKS-1).
 
-It reads these, and they are not links:
+It reads these, and they are not links (LC-EXAMPLE-LINKS-1):
 
 - A link in a code block that has no fence and is indented by four spaces.
 - A link in an HTML comment.

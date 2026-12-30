@@ -120,8 +120,34 @@ Describe 'Get-LcLink: which links it reads' {
     It 'keeps a code block open at <What>' -ForEach @(
         @{ What = 'a fence with text after it'; Inside = '``` more' }
         @{ What = 'a fence of the other character'; Inside = '~~~' }
+        @{ What = 'a fence on the line of a list item'; Inside = '- ```' }
+        @{ What = 'a fence in a quote'; Inside = '> ```' }
+        @{ What = 'a fence indented by 4 spaces'; Inside = '    ```' }
     ) {
         Get-LcTarget (@('```', $Inside, '[x](no.md)', '```', '[y](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
+    }
+
+    It 'closes a code block at a fence indented by 3 spaces' {
+        Get-LcTarget (@('```', '[x](no.md)', '   ```', '[y](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
+    }
+
+    It 'ends a code block in a quote where the quote ends' {
+        Get-LcTarget (@('> ```', '> [x](no.md)', '', '[y](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
+    }
+
+    It 'ends a code block in an inner quote where the inner quote ends' {
+        Get-LcTarget (@('> > ```', '> > [x](no.md)', '> [y](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
+    }
+
+    It 'starts a code block at the line that ends a quote' {
+        Get-LcTarget (@('> ```', '> [x](no.md)', '```', '[y](no.md)', '```', '[z](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
+    }
+
+    It 'starts no code block at a fence indented by 4 spaces <Where>' -ForEach @(
+        @{ Where = 'after a paragraph'; Before = @('Some text.') }
+        @{ Where = 'after a list that ended'; Before = @('- an item', '', 'Some text.') }
+    ) {
+        Get-LcTarget (@($Before + '    ```' + '[y](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
     }
 
     It 'does not start a code block at inline code with three backticks' {

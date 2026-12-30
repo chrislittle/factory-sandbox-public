@@ -26,6 +26,14 @@ BeforeAll {
             }
         }
     }
+    function Get-LcItemWithNoRoute {
+        <# The OPEN and PARKED items that have no Paths line or no Needs line. #>
+        param([object[]]$Items)
+        @($Items | Where-Object {
+                $_.State -in 'OPEN', 'PARKED' -and
+                ($_.Text -notmatch '(?m)^> \*\*Paths\*\* \| \S.* \|$' -or $_.Text -notmatch '(?m)^> \*\*Needs\*\* \| \S.* \|$')
+            } | ForEach-Object File)
+    }
     $script:items = @(Get-LcItem -Dir $script:entryDir)
     $script:rows = @(Get-LcBoardRow -Root $script:repoRoot)
 }
@@ -57,10 +65,7 @@ Describe 'the ledger: every item is a file that names itself and its state' {
     }
 
     It 'every OPEN or PARKED item has its Paths line and its Needs line' {
-        @($script:items | Where-Object {
-                $_.State -in 'OPEN', 'PARKED' -and
-                ($_.Text -notmatch '(?m)^> \*\*Paths\*\* \| \S.* \|$' -or $_.Text -notmatch '(?m)^> \*\*Needs\*\* \| \S.* \|$')
-            } | ForEach-Object File) | Should -BeNullOrEmpty -Because 'the factory cannot choose a worker without them'
+        Get-LcItemWithNoRoute $script:items | Should -BeNullOrEmpty -Because 'the factory cannot choose a worker without them'
     }
 
     It 'every DONE item has its Done section' {
@@ -129,6 +134,15 @@ Describe 'the ledger rules catch a bad item' {
     It 'reads an item whose first line does not name it as having no ID' {
         [System.IO.File]::WriteAllText((Join-Path $script:dir 'lc-x-1-thing.md'), "A thing`n`n**OPEN.**`n")
         (Get-LcItem -Dir $script:dir).Id | Should -BeNullOrEmpty
+    }
+
+    It 'finds <Count> item with a missing line: <What>' -ForEach @(
+        @{ What = 'no Paths line'; State = 'OPEN'; Lines = '> **Needs** | none |'; Count = 1 }
+        @{ What = 'no Needs line'; State = 'PARKED'; Lines = '> **Paths** | src/a.ps1 |'; Count = 1 }
+        @{ What = 'both lines'; State = 'OPEN'; Lines = "> **Paths** | src/a.ps1 |`n> **Needs** | none |"; Count = 0 }
+    ) {
+        [System.IO.File]::WriteAllText((Join-Path $script:dir 'lc-x-1-thing.md'), "# LC-X-1: a thing`n`n**$State.**`n`n$Lines`n")
+        @(Get-LcItemWithNoRoute @(Get-LcItem -Dir $script:dir)).Count | Should -Be $Count
     }
 
     It 'reads <State> as <Want>' -ForEach @(

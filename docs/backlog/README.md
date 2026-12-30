@@ -76,8 +76,9 @@ this page, is an example and not a row.
 `tests/unit/Ledger.Tests.ps1` fails when an item file does not name itself and
 its state, when a board line is malformed or names a section the board does not
 know, when two rows share a label, when an OPEN or PARKED item is not on the
-board, when a DONE item still sits in an open section, or when an OPEN item does
-not say what it must prove.
+board, when a DONE item still sits in an open section, when an OPEN item does
+not say what it must prove, or when an OPEN or PARKED item has no Paths line or
+no Needs line.
 
 ## Closing an item
 
