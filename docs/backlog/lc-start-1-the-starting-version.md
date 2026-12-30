@@ -14,6 +14,8 @@ A small practice project with a design, tests, a CI and a backlog.
 - `Get-LcLink` lists each link with its document, line, target and kind. It
   uses `ConvertFrom-LcMarkdown`, which reads one text.
 - Tests: `tests/unit/Get-LcLink.Tests.ps1`, the ledger gate, the test of the
-  runner, and the test of the `CI result` job.
+  runner, and the test of the `CI result` job. 38 mutations applied, 38 caught.
+- Found on the way: the first reader read some links two times and closed a code
+  block too early. Both are corrected, with tests.
 - Left out: each other item in this folder. Reference links are
   LC-REFERENCE-LINKS-1 and encoded characters are LC-ENCODED-TARGET-1.

@@ -29,4 +29,9 @@ is indented less than the text of that item.
 - `    [x](yes.md)` under a list item gives `yes.md`.
 - A code block in a list item with no closing fence, and then a paragraph with
   `[y](yes.md)`, gives `yes.md`.
+- A fence indented by a tab after a paragraph starts no code block, so a link
+  after it is read.
+- `- an item`, `wrapped text`, and then a code block indented by four spaces give
+  no link from that block.
+- A code block that starts on the line `- > ````` ` gives no link.
 - Each existing test gives the same result as today.
