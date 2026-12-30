@@ -1,8 +1,8 @@
 # LC-MISSING-FILE-1: Find-LcBrokenLink finds each link to a file that does not exist
 
-**OPEN.** Filed 2026-12-30 by LC-START-1. Kind: code.
+**DONE 2026-12-30.** PR: factory/job-11. Filed 2026-12-30 by LC-START-1. Kind: code.
 
-> **Open board** | Open work | 10 | **LC-MISSING-FILE-1** | **The tool lists links and does not say which ones are broken** |
+> **Open board** | Closed since this list was last checked | 10 | **LC-MISSING-FILE-1** | **The tool lists links and does not say which ones are broken** |
 
 > **Paths** | src/LinkCheck/Public/Find-LcBrokenLink.ps1, src/LinkCheck/LinkCheck.psd1, tests/unit/Find-LcBrokenLink.Tests.ps1, docs/design.md, README.md |
 > **Needs** | none |
@@ -41,3 +41,18 @@ gives one object with `File`, `Line`, `Target` and `Reason`. The reason is
 - `[x](#setup)` and `[x](https://example.com)` give no result.
 - Two broken links in two documents give two results in the order of the path.
 - A folder that does not exist throws.
+
+## Done (2026-12-30)
+
+- Added the exported function `Find-LcBrokenLink` in
+  `src/LinkCheck/Public/Find-LcBrokenLink.ps1` and listed it in
+  `LinkCheck.psd1`. It calls `Get-LcLink`, checks each `file` link with the
+  file system, and gives `File`, `Line`, `Target` and `Reason` `missing-file`.
+- Tests: `tests/unit/Find-LcBrokenLink.Tests.ps1`, 14 tests, one or more for
+  each line of What it must prove, and also for the order of the line and for
+  `/b.md` that exists only beside the document.
+- Mutations, each caught by a failed test: no removal of the part after `#`;
+  no `/` start at the folder of `-Path`; no skip of `heading` and `web`
+  links; folders not accepted; the target in the result without its `#` part.
+- `docs/design.md` and `README.md` now say that the tool finds links to
+  missing files. The check of `heading` links stays with LC-HEADING-1.

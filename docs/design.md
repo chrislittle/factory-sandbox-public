@@ -23,7 +23,8 @@ the line.
 3. It checks each `file` and `heading` link and gives one result for each
    broken link: the document, the line, the target and the reason.
 
-Step 3 is not built yet. The backlog holds it.
+`Find-LcBrokenLink` does step 3 for `file` links: the reason is
+`missing-file`. The check of `heading` links is not built yet (LC-HEADING-1).
 
 ## The rules
 
@@ -55,7 +56,7 @@ Step 3 is not built yet. The backlog holds it.
 | `ConvertFrom-LcMarkdown` | Reads the links in one text. It opens no file. |
 | `Get-LcLink` | Lists the links of a folder. |
 | `Get-LcDocument` | Lists the documents of a folder. Not built yet (LC-SUMMARY-1). |
-| `Find-LcBrokenLink` | Gives the broken links of a folder. Not built yet (LC-MISSING-FILE-1). |
+| `Find-LcBrokenLink` | Gives the broken links of a folder. Today it checks `file` links only. |
 | `tools/Test-Links.ps1` | The command that a person or a CI job runs. Not built yet (LC-COMMAND-1). |
 
 ## What the tool does not read yet
