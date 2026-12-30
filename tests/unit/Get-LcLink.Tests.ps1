@@ -65,8 +65,35 @@ Describe 'Get-LcLink: which links it reads' {
         Get-LcTarget '[![a picture](a.png)](guide.md)' | Should -BeExactly 'a.png guide.md'
     }
 
-    It 'leaves out the title of a link' {
-        Get-LcTarget '[x](guide.md "The guide")' | Should -BeExactly 'guide.md'
+    It 'reads the link around an image: <Text>' -ForEach @(
+        @{ Text = '[![b](a.png)](guide.md "T")'; Want = 'a.png guide.md' }
+        @{ Text = '[![b](a.png)](<my guide.md>)'; Want = 'a.png my guide.md' }
+        @{ Text = '[![b](a.png) Guide](guide.md)'; Want = 'a.png guide.md' }
+    ) {
+        Get-LcTarget $Text | Should -BeExactly $Want
+    }
+
+    It 'reads an image after a link in the order of the text' {
+        Get-LcTarget '[one](b.md) ![two](a.png)' | Should -BeExactly 'b.md a.png'
+    }
+
+    It 'reads a link one time when its text has <What>' -ForEach @(
+        @{ What = 'parentheses'; Text = '[the guide (old)](guide.md)' }
+        @{ What = 'brackets'; Text = '[see [1]](guide.md)' }
+    ) {
+        Get-LcTarget $Text | Should -BeExactly 'guide.md'
+    }
+
+    It 'leaves out the title of a link: <Text>' -ForEach @(
+        @{ Text = '[x](guide.md "The guide")' }
+        @{ Text = "[x](guide.md 'The guide')" }
+        @{ Text = '[x](guide.md (The guide))' }
+    ) {
+        Get-LcTarget $Text | Should -BeExactly 'guide.md'
+    }
+
+    It 'reads no link when a backslash is before the bracket' {
+        Get-LcTarget '\[x](no.md) [y](yes.md)' | Should -BeExactly 'yes.md'
     }
 
     It 'reads a target with a space in angle brackets' {
@@ -90,6 +117,26 @@ Describe 'Get-LcLink: which links it reads' {
         Get-LcTarget (@($long, '[x](no.md)', $short, '[y](no.md)', $long, '[z](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
     }
 
+    It 'keeps a code block open at <What>' -ForEach @(
+        @{ What = 'a fence with text after it'; Inside = '``` more' }
+        @{ What = 'a fence of the other character'; Inside = '~~~' }
+    ) {
+        Get-LcTarget (@('```', $Inside, '[x](no.md)', '```', '[y](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
+    }
+
+    It 'does not start a code block at inline code with three backticks' {
+        Get-LcTarget (@('```code``` here', '[y](yes.md)') -join "`n") | Should -BeExactly 'yes.md'
+    }
+
+    It 'reads no link in a code block <Where>' -ForEach @(
+        @{ Where = 'under a list item'; Lines = @('- a step:', '    ```', '    [x](no.md)', '    ```', '[y](yes.md)') }
+        @{ Where = 'on the line of a list item'; Lines = @('- ```', '  [x](no.md)', '  ```', '[y](yes.md)') }
+        @{ Where = 'on the line of a numbered item'; Lines = @('1. ```', '   [x](no.md)', '   ```', '[y](yes.md)') }
+        @{ Where = 'in a quote'; Lines = @('> ```', '> [x](no.md)', '> ```', '[y](yes.md)') }
+    ) {
+        Get-LcTarget ($Lines -join "`n") | Should -BeExactly 'yes.md'
+    }
+
     It 'gives nothing for a document with no link' {
         Get-LcTarget 'No link here (only this).' | Should -BeExactly ''
     }
@@ -104,6 +151,19 @@ Describe 'Get-LcLink: which documents it reads' {
     It 'reads .md files in subfolders, in name order, and no other file' {
         $dir = New-LcFolder @{ 'b.md' = '[x](1.md)'; 'a/c.md' = '[x](2.md)'; 'a.txt' = '[x](3.md)' }
         @(Get-LcLink -Path $dir | ForEach-Object { "$($_.File)=$($_.Target)" }) | Should -Be @('a/c.md=2.md', 'b.md=1.md')
+    }
+
+    It 'reads a document in a hidden folder' {
+        $dir = New-LcFolder @{ '.notes/a.md' = '[x](1.md)' }
+        if ($IsWindows) { (Get-Item -LiteralPath (Join-Path $dir '.notes') -Force).Attributes = 'Directory, Hidden' }
+        (Get-LcLink -Path $dir).File | Should -BeExactly '.notes/a.md'
+    }
+
+    It 'stops and names the document when it cannot read one' {
+        $dir = New-LcFolder @{ 'locked.md' = '[x](1.md)' }
+        $lock = [System.IO.File]::Open((Join-Path $dir 'locked.md'), 'Open', 'ReadWrite', 'None')
+        try { { Get-LcLink -Path $dir } | Should -Throw '*locked.md*' }
+        finally { $lock.Dispose() }
     }
 
     It 'gives nothing for a folder with no document' {

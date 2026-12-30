@@ -34,6 +34,17 @@ in a number. The state is one of `**OPEN.**`, `**DONE <date>.**`,
 `**PARKED.**` or `**DECIDED.**`. Every OPEN item has a `## What it must prove`
 section: the tests that show the work is done.
 
+## The lines the factory reads
+
+Each item that is not DONE also has these two lines. Without them, the factory
+does not know which worker can build the item, and the job waits for the owner.
+
+- The files or folders that the item changes, as plain paths from the root of
+  the repository, with no pattern and no space:
+  `> **Paths** | src/LinkCheck/Public/Get-LcLink.ps1, tests/unit/Get-LcLink.Tests.ps1 |`
+- What the job needs beyond a cloud builder. Here it is always `none`:
+  `> **Needs** | none |`
+
 ## The open board is SHOWN, not stored
 
 The board is built from the items and printed when somebody asks for it. A row

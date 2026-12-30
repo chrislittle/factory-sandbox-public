@@ -16,7 +16,7 @@ another line has `[guide]: guide.md`.
 
 `ConvertFrom-LcMarkdown` also reads each line of the form `[name]: target`. It
 gives one link with the line number of that line. A line in a code block is
-not read. The tool does not check that a name in the text has such a line.
+not read. A name that starts with `^` is a footnote and is not read. The tool does not check that a name in the text has such a line.
 
 ## What it must prove
 
@@ -25,4 +25,5 @@ not read. The tool does not check that a name in the text has such a line.
 - `[guide]: guide.md "The guide"` gives the target `guide.md`.
 - `[guide]: https://example.com` has the kind `web`.
 - The same line in a code block gives no link.
+- `[^1]: word` gives no link.
 - Each existing test gives the same result as today.

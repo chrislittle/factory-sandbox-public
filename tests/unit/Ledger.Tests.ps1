@@ -56,6 +56,13 @@ Describe 'the ledger: every item is a file that names itself and its state' {
         @($script:items | Where-Object { $_.State -eq 'OPEN' -and $_.Text -notmatch '(?m)^## What it must prove\s*$' } | ForEach-Object File) | Should -BeNullOrEmpty
     }
 
+    It 'every OPEN or PARKED item has its Paths line and its Needs line' {
+        @($script:items | Where-Object {
+                $_.State -in 'OPEN', 'PARKED' -and
+                ($_.Text -notmatch '(?m)^> \*\*Paths\*\* \| \S.* \|$' -or $_.Text -notmatch '(?m)^> \*\*Needs\*\* \| \S.* \|$')
+            } | ForEach-Object File) | Should -BeNullOrEmpty -Because 'the factory cannot choose a worker without them'
+    }
+
     It 'every DONE item has its Done section' {
         @($script:items | Where-Object { $_.State -eq 'DONE' -and $_.Text -notmatch '(?m)^## Done \(\d{4}-\d{2}-\d{2}\)\s*$' } | ForEach-Object File) | Should -BeNullOrEmpty
     }
