@@ -78,6 +78,35 @@ Describe 'Find-LcBrokenLink: how a target is read' {
     }
 }
 
+Describe 'Find-LcBrokenLink: a target that names its own root' {
+    # Review of round 1: Path.Combine returns a rooted second path as it is, so
+    # on Windows \\host\share\a.md made an SMB call and C:/x.md was read from
+    # outside the folder. Such a target gets the reason outside-folder, and the
+    # file system is never asked.
+
+    It 'gives outside-folder for <Target> and makes no file system call' -ForEach @(
+        @{ Target = '\\host\share\a.md' }
+        @{ Target = '/\host\share\a.md' }
+        @{ Target = '\a.md' }
+        @{ Target = 'C:/x.md' }
+        @{ Target = 'c:x.md' }
+        @{ Target = 'C:\x.md' }
+    ) {
+        $dir = New-LcFolder @{ 'a.md' = "[x]($Target)" }
+        # Get-LcLink checks the folder with -PathType; only a check of a link counts.
+        Mock Test-Path -ModuleName LinkCheck { $true } -ParameterFilter { -not $PathType }
+        $found = @(Find-LcBrokenLink -Path $dir)
+        $found.Count | Should -Be 1
+        $found[0].Target | Should -BeExactly $Target
+        $found[0].Reason | Should -BeExactly 'outside-folder'
+        Should -Invoke Test-Path -ModuleName LinkCheck -Times 0 -Exactly -ParameterFilter { -not $PathType }
+    }
+
+    It 'still reads docs/b.md from the folder of the document' {
+        Get-LcBrokenTarget @{ 'a.md' = '[x](docs/b.md)'; 'docs/b.md' = 'B.' } | Should -BeNullOrEmpty
+    }
+}
+
 Describe 'Find-LcBrokenLink: the folder' {
 
     It 'gives two results in two documents in the order of the path' {

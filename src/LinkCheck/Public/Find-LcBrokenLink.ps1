@@ -27,9 +27,18 @@ function Find-LcBrokenLink {
         if ($link.Kind -ne 'file') { continue }
         $hash = $link.Target.IndexOf([char]'#')
         $filePart = if ($hash -ge 0) { $link.Target.Substring(0, $hash) } else { $link.Target }
+        $rest = $filePart.TrimStart('/')
+        # Path.Combine returns a rooted second path as it is. On Windows a UNC
+        # target (\\host\share) then makes an SMB call, and C:/x.md or \x.md
+        # is read from outside the folder. Such a target is never given to the
+        # file system: on every system it gets the reason outside-folder.
+        if ($rest.StartsWith('\') -or $rest -match '^[A-Za-z]:' -or [System.IO.Path]::IsPathRooted($rest)) {
+            [pscustomobject]@{ File = $link.File; Line = $link.Line; Target = $link.Target; Reason = 'outside-folder' }
+            continue
+        }
         $base = if ($filePart.StartsWith('/')) { $root }
         else { Split-Path -Path (Join-Path $root $link.File) -Parent }
-        $full = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($base, $filePart.TrimStart('/')))
+        $full = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($base, $rest))
         if (-not (Test-Path -LiteralPath $full)) {
             [pscustomobject]@{ File = $link.File; Line = $link.Line; Target = $link.Target; Reason = 'missing-file' }
         }
