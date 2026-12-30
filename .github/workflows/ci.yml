@@ -1,0 +1,92 @@
+name: CI
+
+# Runs on every pull request and on every push to main. Its last job is
+# named exactly "CI result" and passes only when every other job passed: a
+# pull request is green only when "CI result" passed on its head commit.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a branch replaces its older run. A push to main is never
+# cancelled: main's history is what everything else is judged against.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  tests:
+    name: Pester tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The version tools/Invoke-LcTests.ps1 pins. Change both together.
+      - name: Install Pester at the pinned version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version -eq [version]'5.9.1' })) {
+            Set-PSRepository PSGallery -InstallationPolicy Trusted
+            Install-Module Pester -RequiredVersion 5.9.1 -Force -Scope CurrentUser -SkipPublisherCheck
+          }
+
+      - name: Pester tests
+        shell: pwsh
+        run: ./tools/Invoke-LcTests.ps1 -TestsOnly
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The version tools/Invoke-LcTests.ps1 pins. Change both together.
+      - name: Install PSScriptAnalyzer at the pinned version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Module PSScriptAnalyzer -ListAvailable | Where-Object { $_.Version -eq [version]'1.25.0' })) {
+            Set-PSRepository PSGallery -InstallationPolicy Trusted
+            Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser
+          }
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: ./tools/Invoke-LcTests.ps1 -LintOnly
+
+  ci-result:
+    name: CI result
+    needs: [tests, lint]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Every result except success fails: failure, cancelled, skipped, and no
+      # result at all. A job that did not run proved nothing.
+      - name: Every job passed
+        shell: pwsh
+        env:
+          LC_NEEDS: ${{ toJSON(needs) }}
+        run: |
+          $needs = $env:LC_NEEDS | ConvertFrom-Json -AsHashtable
+          if (-not $needs -or $needs.Count -eq 0) {
+            Write-Host '::error::No job results came to this job.'
+            exit 1
+          }
+          $failed = @()
+          foreach ($job in @($needs.Keys | Sort-Object)) {
+            $result = [string]$needs[$job].result
+            Write-Host "${job}: $result"
+            if ($result -ne 'success') { $failed += $job }
+          }
+          if ($failed.Count) {
+            Write-Host "::error::These jobs did not pass: $($failed -join ', ')."
+            exit 1
+          }
+          Write-Host 'Every job passed.'
